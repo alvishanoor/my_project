@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>100B Jobs - Candidate Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+            color: #1a1a1a;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .controls {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .view-toggle {
+            display: flex;
+            gap: 5px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .view-toggle button {
+            padding: 8px 16px;
+            border: none;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .view-toggle button.active {
+            background: #2563eb;
+            color: white;
+        }
+
+        input[type="text"] {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            flex: 1;
+            min-width: 250px;
+        }
+
+        select {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .team-section {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .team-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .team-count {
+            background: #2563eb;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .team-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #e5e7eb;
+        }
+
+        .team-card h3 {
+            font-size: 14px;
+            margin-bottom: 5px;
+            color: #666;
+        }
+
+        .team-card .score {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2563eb;
+        }
+
+        .team-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .metric {
+            text-align: center;
+        }
+
+        .metric-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .metric-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        .candidates-section {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px;
+            background: #f8f9fa;
+            font-weight: 600;
+            font-size: 13px;
+            color: #666;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .candidate-id {
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        .score-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .score-high {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .score-medium {
+            background: #fef3c7;
+            color: #ca8a04;
+        }
+
+        .score-low {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .skills {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .skill-tag {
+            background: #eff6ff;
+            color: #2563eb;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .more-skills {
+            color: #666;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .btn {
+            padding: 6px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-select {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-select:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-remove {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-remove:hover {
+            background: #dc2626;
+        }
+
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            input[type="text"] {
+                min-width: 100%;
+            }
+
+            .team-grid {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>100B Jobs</h1>
+            <p class="subtitle"><span id="totalCandidates">975</span> candidates analyzed</p>
+        </header>
+
+        <div class="controls">
+            <div class="view-toggle">
+                <button class="active">Grid</button>
+                <button>Table</button>
+            </div>
+            <input type="text" id="searchInput" placeholder="Search candidates...">
+            <select id="experienceFilter">
+                <option>All Experience</option>
+                <option>0-2 years</option>
+                <option>3-5 years</option>
+                <option>5+ years</option>
+            </select>
+        </div>
+
+        <div class="team-section">
+            <div class="team-header">
+                <h2>Selected Team</h2>
+                <span class="team-count"><span id="teamCount">5</span>/5</span>
+            </div>
+            
+            <div class="team-grid" id="teamGrid">
+                <div class="team-card">
+                    <h3>Candidate #88</h3>
+                    <div class="score">Score: 50/100</div>
+                </div>
+                <div class="team-card">
+                    <h3>Candidate #58</h3>
+                    <div class="score">Score: 45/100</div>
+                </div>
+                <div class="team-card">
+                    <h3>Candidate #623</h3>
+                    <div class="score">Score: 45/100</div>
+                </div>
+                <div class="team-card">
+                    <h3>Candidate #453</h3>
+                    <div class="score">Score: 43/100</div>
+                </div>
+                <div class="team-card">
+                    <h3>Candidate #234</h3>
+                    <div class="score">Score: 38/100</div>
+                </div>
+            </div>
+
+            <div class="team-metrics">
+                <div class="metric">
+                    <div class="metric-label">Combined Skills:</div>
+                    <div class="metric-value">21</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">Avg Experience:</div>
+                    <div class="metric-value">0.0y</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">Exp Range:</div>
+                    <div class="metric-value">0-0 years</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="candidates-section">
+            <table id="candidatesTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Score</th>
+                        <th>Experience</th>
+                        <th>Skills</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="candidatesBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const candidates = [
+            { id: 88, score: 50, exp: 0, skills: ['react', 'javascript', 'python'], moreSkills: 9, selected: true },
+            { id: 542, score: 48, exp: 0, skills: ['react', 'javascript', 'python'], moreSkills: 10, selected: false },
+            { id: 853, score: 47, exp: 0, skills: ['react', 'javascript', 'python'], moreSkills: 9, selected: false },
+            { id: 940, score: 47, exp: 0, skills: ['react', 'javascript', 'java'], moreSkills: 11, selected: false },
+            { id: 12, score: 45, exp: 0, skills: ['react', 'javascript', 'java'], moreSkills: 7, selected: false },
+            { id: 49, score: 45, exp: 0, skills: ['react', 'javascript', 'java'], moreSkills: 9, selected: false },
+            { id: 58, score: 45, exp: 0, skills: ['react', 'javascript', 'python'], moreSkills: 12, selected: true },
+            { id: 104, score: 45, exp: 0, skills: ['react', 'javascript', 'python'], moreSkills: 7, selected: false },
+            { id: 211, score: 45, exp: 0, skills: ['react', 'java', 'node'], moreSkills: 7, selected: false },
+            { id: 290, score: 45, exp: 0, skills: ['react', 'java', 'typescript'], moreSkills: 7, selected: false },
+            { id: 345, score: 45, exp: 0, skills: ['react', 'python', 'java'], moreSkills: 8, selected: false },
+            { id: 355, score: 45, exp: 0, skills: ['react', 'javascript', 'python'], moreSkills: 7, selected: false },
+            { id: 469, score: 45, exp: 0, skills: ['react', 'javascript', 'java'], moreSkills: 7, selected: false },
+            { id: 527, score: 45, exp: 0, skills: ['react', 'javascript', 'python'], moreSkills: 7, selected: false },
+            { id: 555, score: 45, exp: 0, skills: ['react', 'python', 'java'], moreSkills: 7, selected: false },
+            { id: 623, score: 45, exp: 0, skills: ['python', 'typescript', 'node'], moreSkills: 8, selected: true },
+            { id: 633, score: 45, exp: 0, skills: ['javascript', 'python', 'java'], moreSkills: 3, selected: false },
+            { id: 731, score: 45, exp: 0, skills: ['javascript', 'python', 'java'], moreSkills: 6, selected: false },
+            { id: 746, score: 45, exp: 0, skills: ['react', 'javascript', 'python'], moreSkills: 11, selected: false },
+            { id: 865, score: 45, exp: 0, skills: ['react', 'javascript', 'python'], moreSkills: 7, selected: false },
+            { id: 136, score: 43, exp: 0, skills: ['javascript', 'python', 'java'], moreSkills: 6, selected: false },
+            { id: 141, score: 43, exp: 0, skills: ['python', 'java', 'docker'], moreSkills: 6, selected: false },
+            { id: 173, score: 43, exp: 0, skills: ['python', 'java', 'docker'], moreSkills: 6, selected: false },
+            { id: 229, score: 43, exp: 0, skills: ['python', 'java', 'sql'], moreSkills: 6, selected: false },
+            { id: 453, score: 43, exp: 0, skills: ['javascript', 'python', 'java'], moreSkills: 6, selected: true },
+            { id: 234, score: 38, exp: 0, skills: ['react', 'javascript', 'java'], moreSkills: 6, selected: true },
+            { id: 301, score: 38, exp: 0, skills: ['react', 'javascript', 'java'], moreSkills: 6, selected: false },
+            { id: 327, score: 38, exp: 0, skills: ['javascript', 'java', 'typescript'], moreSkills: 4, selected: false },
+            { id: 386, score: 38, exp: 0, skills: ['react', 'javascript', 'java'], moreSkills: 6, selected: false },
+            { id: 400, score: 38, exp: 0, skills: ['react', 'java', 'kubernetes'], moreSkills: 6, selected: false },
+        ];
+
+        function getScoreClass(score) {
+            if (score >= 45) return 'score-high';
+            if (score >= 40) return 'score-medium';
+            return 'score-low';
+        }
+
+        function renderCandidates() {
+            const tbody = document.getElementById('candidatesBody');
+            tbody.innerHTML = '';
+
+            candidates.forEach(candidate => {
+                const row = document.createElement('tr');
+                
+                row.innerHTML = `
+                    <td class="candidate-id">#${candidate.id}</td>
+                    <td><span class="score-badge ${getScoreClass(candidate.score)}">${candidate.score}</span></td>
+                    <td>${candidate.exp}y</td>
+                    <td>
+                        <div class="skills">
+                            ${candidate.skills.map(skill => `<span class="skill-tag">${skill}</span>`).join('')}
+                            ${candidate.moreSkills ? `<span class="more-skills">+${candidate.moreSkills}</span>` : ''}
+                        </div>
+                    </td>
+                    <td>
+                        <button class="btn ${candidate.selected ? 'btn-remove' : 'btn-select'}" 
+                                onclick="toggleCandidate(${candidate.id})">
+                            ${candidate.selected ? 'Remove' : 'Select'}
+                        </button>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        function toggleCandidate(id) {
+            const candidate = candidates.find(c => c.id === id);
+            if (candidate) {
+                candidate.selected = !candidate.selected;
+                renderCandidates();
+                updateTeamCount();
+            }
+        }
+
+        function updateTeamCount() {
+            const selectedCount = candidates.filter(c => c.selected).length;
+            document.getElementById('teamCount').textContent = selectedCount;
+        }
+
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('#candidatesBody tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchTerm) ? '' : 'none';
+            });
+        });
+
+        renderCandidates();
+    </script>
+</body>
+</html>
